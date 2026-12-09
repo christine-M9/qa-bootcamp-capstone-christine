@@ -124,6 +124,12 @@ One row per test idea, riskiest first. The risk each scenario covers is in brack
 | S18 | Response times are recorded (R8) | Time the API calls in S10, S5 and S7. | Times are logged. Over 1 second is noted, not failed. | R8, A18 | API | Yes, as information only. No pass or fail until there is a target. |
 | S19 | Empty search (risk 14) | Clear the search box and press Search. | All products show, or nothing happens. No error and no blank page. | R9, A6 | UI | No. Low risk, one manual check is enough. |
 
+**Case types:**
+
+- **Positive:** S1, S2, S3, S4, S5, S8, S9, S10, S15, S16, S17, S18
+- **Negative:** S11, S12, S13, S14, S19
+- **Boundary:** S6 (a price exactly at min and at max), S7 (the last product on page 1 and the first on page 2), S14 (a 200 character search)
+
 **Automation summary:** 17 of 19 scenarios are automated, fully or in part. Manual only: S16, S19, and the UI parts of S12 and S14.
 
 ## 6. Test data and environment
