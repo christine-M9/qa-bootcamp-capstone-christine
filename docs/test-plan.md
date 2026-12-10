@@ -200,3 +200,11 @@ The decision is based on which scenarios pass, and the impact of the risk behind
 **If the product owner cannot confirm that the live site matches release 2.4,** my recommendation will be conditional: it holds only if the release behaves like the live site.
 
 **Today's picture:** S1, S2 and S3 fail on the live site. The product owner confirms that search, filters and sort must all apply together, so these are defects. If that is still true on Friday, my recommendation is **hold**.
+
+## 8. Possible defects found while testing
+
+Things I found that my plan does not cover. Each needs a decision from the product owner.
+
+| ID | Found | What I saw | Why it may be a defect |
+| --- | --- | --- | --- |
+| P1 | Day 19, while writing S7 | `GET /products?sort=price,asc` starts with products priced -50 and 0 (named "Hunt ..."). The UI does not show them, because its default price range starts at 1. The API and the UI disagree on what the cheapest products are. | A product should never cost less than zero. A shopper who widens the price range could see them. The catalogue grew from 50 to 58 products during the day, so other users of the live site may be adding them. |
