@@ -1,7 +1,7 @@
 # Test plan: Toolshop release 2.4, product search, filter and sort
 
 **Author:** Christine, QA
-**Status:** Draft, Day 18 (9 December 2026)
+**Status:** Draft, Day 18 (9 December 2026). Updated Day 19 (10 December 2026) after the product owner's answers.
 **Release decision:** due Friday 11 December 2026 (ship, hold, or ship with known risks)
 
 Release 2.4 changes how shoppers find products: search by name, filter by category and price range, and sort by name and price. I have no release candidate and no source code, so I test the live site and its API as a stand in for the release. My recommendation rests on the live site matching release 2.4 (see A1).
@@ -21,8 +21,10 @@ I test these behaviours. Each one comes from the product owner's brief. I use th
 | R7 | Results are accurate: the UI shows what was asked for, and matches the API | Brief, line 4 |
 | R8 | Results are quick: response times are recorded as information only | Brief, line 4 |
 | R9 | Results are easy to understand: result count and a clear "no results" message | Brief, line 4 |
+| R10 | Spaces at the start or end of a search are ignored | Product owner's answers, 10 December |
+| R11 | Special characters in a search are treated as plain text and never break the page | Product owner's answers, 10 December |
 
-This covers 15 of my 20 ranked risks, including all four High and High risks (see section 4).
+This covers 17 of my 22 ranked risks, including all four High and High risks (see section 4).
 
 ## 2. Exclusions
 
@@ -33,7 +35,7 @@ This covers 15 of my 20 ranked risks, including all four High and High risks (se
 | 9 | The live site does not match release 2.4 | I have no release candidate, so no test can check this. I asked the product owner (Q1). My recommendation will depend on it. |
 | 11 | Test data products ("TDO ...") show in the catalogue | This is catalogue data, not how search, filter or sort work. I cannot change the product. I will report it as an observation. |
 | 17 | The search term disappears after searching | Low impact, not a wrong result. It is in my exploration notes. I will check it only if time is left. |
-| 18 | Results load slowly | No target yet (Q18) and no load testing tools. I record response times as information, not pass or fail. |
+| 18 | Results load slowly | The target is now about 2 seconds (product owner). I have no load testing tools, so S18 only records times and flags any over 2 seconds. One run on a shared site is not proof, so a slow result is a finding, not a failed test. |
 | 20 | Out of stock products are missing or sorted wrongly | Stock is not part of the brief, and it looked right today. |
 
 ### Also out of scope
@@ -42,34 +44,51 @@ These are not in the brief:
 
 - Other filters and sorts: brand, eco friendly, CO₂ rating and rental products
 - Other parts of the shop: product pages, cart, checkout and sign in
-- Other browsers, phones and languages
-- Accessibility, security and load testing
+- Other browsers and languages
+- Phones and accessibility. The product owner says these are not decided for this release (A23).
+- Security and load testing
 
 ## 3. Assumptions
 
-The product owner answers tomorrow. Until then I test against these. Each one matches a question in my product owner questions (Notion, Day 18). Tomorrow I check each one and update the scenarios where the answer differs.
+On Day 18 I planned with assumptions. Each one matches a question in my product owner questions (Notion, Day 18): A1 is Q1, A2 is Q2, and so on. The product owner answered on Day 19. Where an answer settles a point, the source now says "Product owner". Where the answer is "not decided", or my question was not answered, I keep my assumption.
 
-| ID | Unclear point | What I assume |
-| --- | --- | --- |
-| A1 | Does the live site match release 2.4? The footer says v2.5. | Yes |
-| A2 | Should "TDO ..." products be in the catalogue? | No, they are test data |
-| A3 | What does search look at? | Product name only |
-| A4 | Capital letters and part words | Search ignores capitals and matches part of a word |
-| A5 | Search finds nothing | A clear message such as "There are no products found", and no error |
-| A6 | Empty search | Shows all products, or does not run |
-| A7 | Search term after searching | It stays in the search box |
-| A8 | Default price range | Includes every product |
-| A9 | Price range edges | Both ends are included |
-| A10 | Several categories | Products from any of them are shown |
-| A11 | Parent category | Includes all its sub categories in the UI |
-| A12 | Products with the same price | Ordered by name, A to Z |
-| A13 | Out of stock products | Shown and sorted like the rest, with a label |
-| A14 | Search with filters and sort | All apply together |
-| A15 | Moving between pages | Filters and sort stay applied |
-| A16 | UI and API | Return the same products for the same request |
-| A17 | Invalid API input | 400 with a clear message, never 500 |
-| A18 | What counts as "quick" | API under 1 second, results on screen under 2 seconds |
-| A19 | What makes results "easy to understand" | A result count, active search and filters shown, a clear message when there are no results |
+| ID | Unclear point | What I test against | Source |
+| --- | --- | --- | --- |
+| A1 | Does the live site match release 2.4? The footer says v2.5. | Yes | My assumption. Not answered. My recommendation depends on it. |
+| A2 | Should "TDO ..." products be in the catalogue? | No, they are test data | My assumption. Not answered. |
+| A3 | What does search look at? | Product name only. A match can be anywhere in the name. | Product owner, partly. "Anywhere in the name" is answered. Description and brand were not mentioned, so "name only" is still my assumption. |
+| A4 | Capital letters and part words | Capitals do not matter. Part of a name matches. | Product owner |
+| A5 | Search finds nothing | A clear message, never a blank page | Product owner |
+| A6 | Empty search | Shows the full catalogue | Product owner. Changed: I had also allowed "does not run". |
+| A7 | Search term after searching | It stays in the search box | My assumption. Not answered. |
+| A8 | Default price range | Includes every product | My assumption. Not answered directly. The "full catalogue" answer for an empty search supports it. |
+| A9 | Price range edges | Both ends are included | Product owner |
+| A10 | Several categories | Products from any of them are shown | My assumption. Not answered. |
+| A11 | Parent category | Includes all its sub categories in the UI | My assumption. Not answered. |
+| A12 | Products with the same price | Ordered by name, A to Z | My assumption. The product owner says this is not decided. |
+| A13 | Out of stock products | Shown and sorted like the rest, with a label | My assumption. Not answered. |
+| A14 | Search with filters and sort | All apply together | Product owner |
+| A15 | Moving between pages | Sort covers all results, not only the page on screen. Filters stay applied on every page. | Product owner, partly. Sort is answered. Filters on page 2 are still my assumption. |
+| A16 | UI and API | Return the same products for the same request | My assumption. Not answered. |
+| A17 | Invalid API input | 400 with a clear message, never 500 | My assumption. Not answered. A 500 is still a defect, because it is a server error. |
+| A18 | What counts as "quick" | Results within about 2 seconds under normal conditions | Product owner. Changed: I had API under 1 second and the UI under 2 seconds. |
+| A19 | What makes results "easy to understand" | A result count, active search and filters shown, a clear message when there are no results | Product owner, partly. The "no results" message is answered. The count and active filters are still my assumption. |
+| A20 | Spaces at the start or end of a search | Ignored | Product owner. New: I did not ask this. |
+| A21 | Special characters in a search | Treated as plain text. They never break the page. | Product owner. New as a rule: I had it only as risk 15. |
+| A22 | Maximum search length | No limit. A 200 character search gives a normal result or the "no products" message, never an error. | My assumption. The product owner says this is not decided. |
+| A23 | Phones and accessibility | Out of scope for this release | My assumption. The product owner says this is not decided. |
+
+### What changed after the product owner's answers
+
+- **S1, S2, S3:** the product owner confirms that search, category and price all apply together. The failures I saw on Day 18 now break a stated rule, not only my assumption.
+- **S7:** sort covers all results, not only the page on screen. This confirms risk 6.
+- **S6 and S13:** expected results are the same. Their source is now the product owner.
+- **S19:** the expected result is now "the full catalogue shows". I removed "or nothing happens". The API returns 0 products for an empty search today, so this may be a defect. I added risk 21 and now automate S19.
+- **S14:** special characters must be plain text. A "%" search must not match every product. The 200 character case still rests on my assumption (A22).
+- **S20 (new):** spaces at the start or end are ignored. I added risk 22. Today the API gives the same 4 pliers for "  pliers  " as for "pliers".
+- **S18 and risk 18:** there is now a target of about 2 seconds. S18 flags any result slower than that.
+- **Out of scope:** phones and accessibility stay out, now because the product owner has not decided.
+- **Not changed:** A1 is still unanswered, so my recommendation stays conditional on the live site matching release 2.4.
 
 ## 4. Risks
 
@@ -97,6 +116,10 @@ Ranked riskiest first: High and High, then Medium and High, then High and Medium
 | 18 | Results load slowly | Low | Medium | 170 to 500 ms today. No target yet. | No |
 | 19 | Several categories show only products in all of them | Low | Medium | Not checked yet. | Yes |
 | 20 | Out of stock products are missing or sorted wrongly | Low | Medium | Looked right today. | No |
+| 21 | An empty search shows no products instead of the full catalogue | High | Medium | Added Day 19. The product owner wants the full catalogue. The API returns 0 products today. | Yes |
+| 22 | Spaces before or after the search term change the results | Low | Medium | Added Day 19. The product owner says spaces are ignored. The API ignores them today. | Yes |
+
+Risks 21 and 22 are new on Day 19. I kept the old numbers so the scenarios still match. By rating, risk 21 sits after risk 10, and risk 22 sits after risk 19.
 
 ## 5. Scenarios
 
@@ -116,21 +139,22 @@ One row per test idea, riskiest first. The risk each scenario covers is in brack
 | S10 | Search results match the API (risk 8) | Search "pliers" in the UI and in the API. | Same products, same prices, same order. | R1, R7, A16 | UI and API | Yes. Core accuracy check. |
 | S11 | Unknown sort field (risk 10) | Call `GET /products?sort=bogus,asc`. | 400 with a clear message, not 500. | A17 | API | Yes. One call, fast and stable. |
 | S12 | Min price higher than max (risk 13) | Call `GET /products?between=price,12,10`. In the UI, try to drag min past max. | The API returns 400 with a clear message. The UI does not let min go above max. | A17 | API and UI | API part yes. UI part no, dragging a slider is flaky in scripts, so I check it by hand. |
-| S13 | Search finds nothing (risk 14) | Search "zzzz". | A clear "no products" message. No error. | R9, A5 | UI | Yes. Quick and stable. |
-| S14 | Special characters in search (risk 15) | Search for an apostrophe, a % sign, and a 200 character text. | No error. A normal result or the "no products" message. | R1 | API and UI | API part yes. UI part no, one manual check is enough. |
+| S13 | Search finds nothing (risk 14) | Search "zzzz". | A clear "no products" message. No error and no blank page. | R9, A5 | UI | Yes. Quick and stable. |
+| S14 | Special characters in search (risk 15) | Search for an apostrophe, a % sign, and a 200 character text. | No error. The characters are plain text: "%" finds only names that contain "%", not every product. Otherwise the "no products" message shows. | R1, R11, A21, A22 | API and UI | API part yes. UI part no, one manual check is enough. |
 | S15 | Capitals and part words (risk 16) | Search "PLIERS" and "plier". | The same products as "pliers". | R1, A4 | API | Yes. Cheap regression check for a core behaviour. |
 | S16 | Several categories (risk 19) | Tick Hammer and Pliers. | Results include products from both categories. | R2, A10 | UI | No. Low risk, one manual check is enough. |
 | S17 | Result count is shown (R9) | Search "pliers". | A line says how many products were found, and the number matches the API total. | R9, A19 | UI and API | Yes. Easy to add to S10. |
-| S18 | Response times are recorded (R8) | Time the API calls in S10, S5 and S7. | Times are logged. Over 1 second is noted, not failed. | R8, A18 | API | Yes, as information only. No pass or fail until there is a target. |
-| S19 | Empty search (risk 14) | Clear the search box and press Search. | All products show, or nothing happens. No error and no blank page. | R9, A6 | UI | No. Low risk, one manual check is enough. |
+| S18 | Response times are recorded (R8) | Time the API calls in S10, S5 and S7, and the time until results show in S1. | Times are logged. Anything over 2 seconds is flagged as a finding, not failed. | R8, A18 | API and UI | Yes, as information only. One run on a shared site is not proof of slowness. |
+| S19 | Empty search (risks 14, 21) | Clear the search box and press Search. | The full catalogue shows: the count matches the API total for all products. No error and no blank page. | R9, A6 | UI and API | Yes. Changed on Day 19: the product owner gave a clear rule, and the API returns 0 products today. |
+| S20 | Spaces around the search term (risk 22) | Search "  pliers  " with spaces before and after. | The same products as "pliers". | R1, R10, A20 | UI | Yes. New on Day 19. Cheap, and reuses the search page object. |
 
 **Case types:**
 
-- **Positive:** S1, S2, S3, S4, S5, S8, S9, S10, S15, S16, S17, S18
+- **Positive:** S1, S2, S3, S4, S5, S8, S9, S10, S15, S16, S17, S18, S20
 - **Negative:** S11, S12, S13, S14, S19
 - **Boundary:** S6 (a price exactly at min and at max), S7 (the last product on page 1 and the first on page 2), S14 (a 200 character search)
 
-**Automation summary:** 17 of 19 scenarios are automated, fully or in part. Manual only: S16, S19, and the UI parts of S12 and S14.
+**Automation summary:** 19 of 20 scenarios are automated, fully or in part. Manual only: S16, and the UI parts of S12 and S14.
 
 ## 6. Test data and environment
 
@@ -151,7 +175,7 @@ One row per test idea, riskiest first. The risk each scenario covers is in brack
 - **No hard coded counts or ids.** The catalogue changes during the week. Expected counts, prices and orders are read from the API when the test runs.
 - **Category ids are looked up by name** at run time from `GET /categories/tree` (Power Tools, Pliers, Hammer).
 - **Prices for edge tests** are read from the API, not typed into the test.
-- **Search terms:** "pliers" and "drill" (products that exist), "PLIERS" and "plier" (capitals and part word), "zzzz" (no match), an apostrophe, a % sign, and a 200 character text. If "pliers" or "drill" stops matching, the test fails with a clear message instead of passing on an empty list.
+- **Search terms:** "pliers" and "drill" (products that exist), "PLIERS" and "plier" (capitals and part word), "  pliers  " (spaces before and after), an empty search, "zzzz" (no match), an apostrophe, a % sign, and a 200 character text. If "pliers" or "drill" stops matching, the test fails with a clear message instead of passing on an empty list.
 - **Read only.** The tests create, change and delete nothing.
 - **"TDO ..." products** may appear in results. No test depends on them.
 
@@ -170,9 +194,9 @@ The decision is based on which scenarios pass, and the impact of the risk behind
 | Recommendation | When |
 | --- | --- |
 | **Ship** | Every in scope scenario passes, or the only failures are Low impact. The product owner confirms the live site matches release 2.4. |
-| **Ship with known risks** | Every scenario behind a High impact risk passes (S1 to S10 and S15). Some Medium impact scenarios fail (such as S11, S12, S13 or S14). Each one has a defect report, and the product owner accepts them for this release. |
+| **Ship with known risks** | Every scenario behind a High impact risk passes (S1 to S10 and S15). Some Medium impact scenarios fail (such as S11, S12, S13, S14, S19 or S20). Each one has a defect report, and the product owner accepts them for this release. |
 | **Hold** | Any scenario behind a High impact risk fails: search ignores the sort, filters or price range (S1 to S3), products are hidden (S4), results are wrong or differ from the API (S5, S6, S10), sort or filters break across pages (S7 to S9), or search misses products (S15). |
 
 **If the product owner cannot confirm that the live site matches release 2.4,** my recommendation will be conditional: it holds only if the release behaves like the live site.
 
-**Today's picture:** S1, S2 and S3 fail on the live site. If that is still true on Friday, my recommendation is **hold**.
+**Today's picture:** S1, S2 and S3 fail on the live site. The product owner confirms that search, filters and sort must all apply together, so these are defects. If that is still true on Friday, my recommendation is **hold**.

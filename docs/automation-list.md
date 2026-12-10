@@ -3,7 +3,9 @@
 **Author:** Christine, QA
 **Date:** 9 December 2026, for Thursday 10 December
 
-My test plan marks 17 scenarios as worth automating. One day is not enough for all of them, so I pick six I can finish well. They cover my top risks, and they are repeatable, stable and worth protecting. Three are UI and three are API.
+My test plan marks 19 scenarios as worth automating. One day is not enough for all of them, so I pick seven I can finish well. They cover my top risks, and they are repeatable, stable and worth protecting. Four are UI and three are API. They are in the order I automate them, riskiest first.
+
+**Updated Day 19 after the product owner's answers.** The answers confirm S1, S2, S3, S6 and S7, so the order at the top stays. I added S19 (empty search) as number 7. The product owner says an empty search shows the full catalogue, and the API returns 0 products today.
 
 ## Cases I will automate
 
@@ -14,17 +16,18 @@ My test plan marks 17 scenarios as worth automating. One day is not enough for a
 | 3 | S3: Search keeps the price range | UI | Risk 3, High and High. It fails today. I move the slider with the arrow keys, not by dragging, so the test stays stable. |
 | 4 | S7: Price sort holds across pages, both ways | API | Risk 6, Medium and High. Two API calls per direction, fast and stable. It protects the cheapest product from being hidden on page 2. |
 | 5 | S6: Price filter includes both edges | API | Risks 5 and 12. It reads a real price from the API and uses it as min and max, so no prices are hard coded. Edges are hard to hit with the slider, easy in the API. |
-| 6 | S11: Unknown sort field | API | Risk 10, High likelihood. It returns 500 today. One call, so it is the quickest win and gives clear evidence for a defect report. |
+| 6 | S11: Unknown sort field | API | Risk 10, High likelihood. It returns 500 today. One call, so it is the quickest win and gives clear evidence for a defect report. The product owner did not answer Q17, but a 500 is a server error either way. |
+| 7 | S19: Empty search shows the full catalogue | UI | Risk 21, High and Medium. New on Day 19. The rule now comes from the product owner. It compares the UI count with the API total, so nothing is hard coded. |
 
-S1, S2, S3 and S11 fail on the live site today. That is expected: they are the evidence behind my defect reports and my release call. They are not broken tests.
+S1, S2, S3 and S11 fail on the live site today. S19 may fail too, because the API returns 0 products for an empty search. That is expected: they are the evidence behind my defect reports and my release call. They are not broken tests.
 
 ## What I leave out
 
 **Next most important, left out:** S4 (the default list shows every product, risk 4) is High and High, but it needs a click through every page of the UI while the catalogue total changes during the week, so I cannot make it stable in one day and I check it by hand against the API total instead.
 
-**If time is left on Thursday,** I add S10 (search results match the API) and then S5 (category filter is accurate), because they reuse the page object from S1 to S3.
+**If time is left on Thursday,** I add, in this order: S13 (clear "no products" message, now a product owner rule), S20 (spaces around the term, new), S10 (search results match the API) and S5 (category filter is accurate). They all reuse the page object from S1 to S3.
 
-**Manual only,** as in the plan: S16, S19, and the UI parts of S12 and S14. They are low risk or need slider dragging, which is flaky in a script.
+**Manual only,** as in the plan: S16, and the UI parts of S12 and S14. They are low risk or need slider dragging, which is flaky in a script.
 
 ## How I keep the tests reliable
 

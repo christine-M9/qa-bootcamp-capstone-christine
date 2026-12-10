@@ -6,6 +6,8 @@ export default defineConfig({
   reporter: "list",
   use: {
     baseURL: process.env.TOOLSHOP_URL ?? "https://practicesoftwaretesting.com",
+    // The Toolshop marks elements with data-test, so getByTestId reads that
+    testIdAttribute: "data-test",
   },
   projects: [
     {
