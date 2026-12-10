@@ -39,6 +39,46 @@ export class ProductsPage {
     await listLoaded;
   }
 
+  // The two handles of the price range slider
+  priceMinHandle(): Locator {
+    return this.page.getByRole('slider', { name: 'ngx-slider', exact: true });
+  }
+
+  priceMaxHandle(): Locator {
+    return this.page.getByRole('slider', { name: 'ngx-slider-max', exact: true });
+  }
+
+  // Lowers the max price with the keyboard (one PageDown step), not by dragging,
+  // and waits for the product list to reload
+  async lowerMaxPrice() {
+    const listLoaded = this.page.waitForResponse(
+      (response) => response.url().includes('/products') && response.request().method() !== 'OPTIONS',
+    );
+    await this.priceMaxHandle().focus();
+    await this.page.keyboard.press('PageDown');
+    await listLoaded;
+  }
+
+  // The price range the slider shows, read from the handles
+  async priceRange(): Promise<{ min: number; max: number }> {
+    const min = Number(await this.priceMinHandle().getAttribute('aria-valuenow'));
+    const max = Number(await this.priceMaxHandle().getAttribute('aria-valuenow'));
+    return { min, max };
+  }
+
+  categoryCheckbox(name: string): Locator {
+    return this.page.getByRole('checkbox', { name, exact: true });
+  }
+
+  // Ticks a category and waits for the product list to reload
+  async filterByCategory(name: string) {
+    const listLoaded = this.page.waitForResponse(
+      (response) => response.url().includes('/products') && response.request().method() !== 'OPTIONS',
+    );
+    await this.categoryCheckbox(name).check();
+    await listLoaded;
+  }
+
   // Waits for the search response before going on
   async search(term: string) {
     const searchLoaded = this.page.waitForResponse(

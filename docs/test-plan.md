@@ -208,3 +208,15 @@ Things I found that my plan does not cover. Each needs a decision from the produ
 | ID | Found | What I saw | Why it may be a defect |
 | --- | --- | --- | --- |
 | P1 | Day 19, while writing S7 | `GET /products?sort=price,asc` starts with products priced -50 and 0 (named "Hunt ..."). The UI does not show them, because its default price range starts at 1. The API and the UI disagree on what the cheapest products are. | A product should never cost less than zero. A shopper who widens the price range could see them. The catalogue grew from 50 to 58 products during the day, so other users of the live site may be adding them. |
+| P2 | Day 19, during the S14 manual check | The search box only accepts 3 to 40 characters. A shorter or longer search (such as "%" or a 199 character text) sends no request and shows no message. The old list just stays on screen. | The shopper thinks the search ran. No rule says search needs at least 3 characters, and the page does not tell them why nothing happened. |
+
+## 9. Manual results
+
+Run by hand on 10 December on https://practicesoftwaretesting.com in Chromium. Screenshots are in `docs/evidence/`.
+
+| Scenario | Result | What I did and saw | Evidence |
+| --- | --- | --- | --- |
+| S12, UI part | Pass | Moved the min price handle to the end with the keyboard. It stopped at the max, and the two handles pushed each other (100 to 200). Min never went above max. | `s12slider.png` |
+| S14, UI part | Pass, with P2 | "50%" and `<b>saw</b>` show "There are no products found." The HTML shows as plain text, not bold. "%" alone and a 199 character text do nothing, see P2. | `s14percent.png`, `s14apostrophe.png`, `s14html.png` |
+| S16 | Pass | Ticked Hammer and Pliers. Seven hammers and two pliers show, both boxes stay ticked. | `s16twocategories.png` |
+| S19, UI part | Pass in the UI | Cleared the box and pressed Search. No request is sent and the full list stays (5 pages). The API alone returns 0 products for an empty search, against 50 in the catalogue, so the API part is still open. | `s19emptysearch.png` |
