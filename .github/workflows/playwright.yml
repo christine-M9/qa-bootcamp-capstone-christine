@@ -8,7 +8,8 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Pinned: on ubuntu-latest (26.04) the Chromium install step fails, its font packages are missing
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
 
