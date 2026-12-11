@@ -1,71 +1,71 @@
-# QA Bootcamp Week 2 Starter
+# Toolshop release 2.4: search, filter and sort tests
 
-This is the starting point for Week 2 of the QA bootcamp. During the week you will use it to practise:
+My bootcamp capstone. I am QA on Toolshop release 2.4, which adds product search, filter by category and price, and sort by name and price. There is no release candidate, so the tests run against the live site (https://practicesoftwaretesting.com) and its API as a stand in.
 
-- TypeScript
-- Playwright (UI testing)
-- Postman (API testing)
-- The Toolshop REST API
+## How to run the tests
 
-There are no tests in this repo. You will write them during the week.
+You need [Node.js](https://nodejs.org/) (current LTS) and Git. Clone the repo, open the `qa-bootcamp-capstone-christine` folder, then run:
 
-## Prerequisites
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
 
-Install these before you start:
+No `.env` is needed. The tests use the live Toolshop URLs by default. To point them at another Toolshop, copy `.env.example` to `.env` and change the URLs there.
 
-- [Node.js](https://nodejs.org/) (the current LTS version)
-- [Git](https://git-scm.com/)
-- [VS Code](https://code.visualstudio.com/)
+The shared API is sometimes very slow (up to 18 seconds a call). If a test times out, run it again before you call it a failure.
 
-## Setup
+## What the suite covers
 
-Run these steps in order from a terminal.
+8 tests in Chromium, all read only. They never hard code product counts, ids or prices. They read them from the API when they run.
 
-1. Clone the repo and open the folder:
+| Test | Type | What it checks |
+| --- | --- | --- |
+| smoke | UI | The home page loads |
+| S1 | UI | Search keeps the price sort |
+| S2 | UI | Search keeps the category filter |
+| S3 | UI | Search keeps the price range |
+| S6 | API | The price filter includes a product priced exactly at min and at max |
+| S7 | API | Price sort holds from page 1 to page 2, low to high and high to low (2 tests) |
+| S11 | API | An unknown sort field gives a client error, not a server error |
 
-   ```bash
-   git clone <repo-url>
-   cd qa-bootcamp-week2-starter
-   ```
+I checked S12, S14, S16 and S19 by hand. The results are in section 9 of the test plan.
 
-2. Install the dependencies:
+## What it does not cover
 
-   ```bash
-   npm install
-   ```
+- 10 planned scenarios are not built: S4, S5, S8, S9, S10, S13, S15, S17, S18 and S20. See "What I built" in section 5 of the test plan.
+- Other filters and sorts (brand, eco friendly, rentals), product pages, cart, checkout and sign in.
+- Other browsers, phones, accessibility, security and load.
+- Whether the live site matches release 2.4. Its footer says v2.5.
 
-3. Install the Chromium browser for Playwright:
+## Known defects (expected failures)
 
-   ```bash
-   npx playwright install chromium
-   ```
+Four tests fail on purpose. Each is marked `test.fail()` with its defect ID, so the suite still passes while the defect is open. In the output these show as ✘ but count as passed. If one of them shows "expected to fail, but passed", the defect is fixed and the mark should be removed.
 
-4. Copy `.env.example` to `.env`:
+| Test | Defect | Severity |
+| --- | --- | --- |
+| S1 | D1: search ignores the chosen sort | High |
+| S2 | D2: search clears the category filter | High |
+| S3 | D3: search ignores the price range | High |
+| S11 | D4: unknown sort field returns 500 | Medium |
 
-   ```bash
-   cp .env.example .env
-   ```
+Full reports with steps and screenshots are in [docs/defects.md](docs/defects.md). That file also has two possible defects (P1 and P2) that need a product owner decision.
 
-   `.env` already contains the Toolshop website URL (`TOOLSHOP_URL`) and the Toolshop API URL (`TOOLSHOP_API_URL`). Only change them if your trainer gives you different URLs.
+## Documents
 
-5. Check that your setup works:
-
-   ```bash
-   npm run check
-   ```
-
-   This sends a GET request to the Toolshop API's `/products` endpoint (no login needed). If everything is set up correctly, it prints your Node version, the HTTP status (200), the number of products, and a last line that says `PASS`.
-
-> **Warning:** never commit `.env`. It is where your own settings and, later in the course, your secrets (keys, tokens, passwords) live. It is listed in `.gitignore` so Git ignores it. Do not remove it from there.
+| File | What it is |
+| --- | --- |
+| [docs/test-plan.md](docs/test-plan.md) | Scope, risks, scenarios, what I built, and manual results |
+| [docs/automation-list.md](docs/automation-list.md) | Which scenarios I chose to automate and why |
+| [docs/defects.md](docs/defects.md) | Defect reports D1 to D4, P1 and P2 |
+| `docs/evidence/` | Screenshots for the defects and manual checks |
 
 ## Folders
 
-| Folder     | What it is for |
-|------------|----------------|
-| `tests/`   | Your Playwright tests. It is empty for now; you will add tests during the week. |
-| `scripts/` | Helper scripts. `check.ts` checks your setup and is run by `npm run check`. |
-
-## Scripts
-
-- `npm run check`: checks your `.env` and that you can reach the Toolshop API.
-- `npm test`: runs the Playwright tests in `tests/`.
+| Folder | What it is for |
+| --- | --- |
+| `tests/` | The Playwright tests. `tests/helpers/` has the API helper. |
+| `pages/` | Page objects. `ProductsPage.ts` holds the search, filter and sort steps. No checks inside. |
+| `docs/` | Test plan, automation list, defects and evidence |
+| `scripts/` | `check.ts`, run by `npm run check`, checks you can reach the Toolshop API |

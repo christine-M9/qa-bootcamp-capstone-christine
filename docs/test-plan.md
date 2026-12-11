@@ -1,7 +1,7 @@
 # Test plan: Toolshop release 2.4, product search, filter and sort
 
 **Author:** Christine, QA
-**Status:** Draft, Day 18 (9 December 2026). Updated Day 19 (10 December 2026) after the product owner's answers.
+**Status:** Draft, Day 18 (9 December 2026). Updated Day 19 (10 December 2026) after the product owner's answers. Updated Day 20 (11 December 2026) to mark what I automated, tested by hand and skipped (section 5, "What I built").
 **Release decision:** due Friday 11 December 2026 (ship, hold, or ship with known risks)
 
 Release 2.4 changes how shoppers find products: search by name, filter by category and price range, and sort by name and price. I have no release candidate and no source code, so I test the live site and its API as a stand in for the release. My recommendation rests on the live site matching release 2.4 (see A1).
@@ -155,6 +155,35 @@ One row per test idea, riskiest first. The risk each scenario covers is in brack
 - **Boundary:** S6 (a price exactly at min and at max), S7 (the last product on page 1 and the first on page 2), S14 (a 200 character search)
 
 **Automation summary:** 19 of 20 scenarios are automated, fully or in part. Manual only: S16, and the UI parts of S12 and S14.
+
+### What I built (Day 20)
+
+The plan above is what I wanted to do. This table is what I did by the end of Day 19. Automated tests are in `tests/`. Results of the manual checks are in section 9.
+
+| ID | Status | Notes |
+| --- | --- | --- |
+| S1 | Automated | UI. Fails today, marked `test.fail()` for defect D1. |
+| S2 | Automated | UI. Fails today, marked `test.fail()` for defect D2. |
+| S3 | Automated | UI. Fails today, marked `test.fail()` for defect D3. |
+| S4 | Skipped | Needs a click through every page while the catalogue total changes. Not stable in one day. |
+| S5 | Skipped | No time left. Next in line after S10. |
+| S6 | Automated | API. Passes. |
+| S7 | Automated | API, both directions. Passes. Found possible defect P1. |
+| S8 | Skipped | No time left. |
+| S9 | Skipped | No time left. |
+| S10 | Skipped | No time left. |
+| S11 | Automated | API. Fails today, marked `test.fail()` for defect D4. |
+| S12 | By hand, UI part | Passes. The API part is skipped. |
+| S13 | Skipped | No time left. Seen by hand during S14: the "no products" message shows. |
+| S14 | By hand, UI part | Passes, with possible defect P2. The API part is skipped. |
+| S15 | Skipped | No time left. |
+| S16 | By hand | Passes. |
+| S17 | Skipped | Was to be added to S10, which is skipped. |
+| S18 | Skipped | No time left. Slow API calls (17 to 18 seconds) were noticed while running the suite, not measured. |
+| S19 | By hand, UI part | The UI passes. I called the API once: it returns 0 products for an empty search. That part is open and needs a product owner decision. |
+| S20 | Skipped | No time left. |
+
+**In total:** 6 automated, 4 by hand (S12, S14 and S19 in part), 10 skipped.
 
 ## 6. Test data and environment
 
