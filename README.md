@@ -56,6 +56,7 @@ Full reports with steps and screenshots are in [docs/defects.md](docs/defects.md
 
 | File | What it is |
 | --- | --- |
+| [docs/release-recommendation.md](docs/release-recommendation.md) | My release call (hold), with the evidence behind it |
 | [docs/test-plan.md](docs/test-plan.md) | Scope, risks, scenarios, what I built, and manual results |
 | [docs/automation-list.md](docs/automation-list.md) | Which scenarios I chose to automate and why |
 | [docs/defects.md](docs/defects.md) | Defect reports D1 to D4, P1 and P2 |
